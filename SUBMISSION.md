@@ -38,6 +38,6 @@ Exposed as a typed Python library (`BondPricer`) paired with a multi-mode CLI (`
 - **Trade-Off:** 28-digit software `Decimal` arithmetic trades ~15x raw speed compared to hardware `float64` in exchange for exact base-10 financial determinism.
 - **10x Bottleneck & Remediation:** At 100,000+ valuations/sec, Python object allocation and `Decimal.ln()/exp()` become CPU-bound. Remediation: preserve `BondSpec` schedule caching, shard batches across worker processes via `multiprocessing`, and port the inner discounting kernel to Rust (`rust_decimal`) or Cython `int64` fixed-point arithmetic (`10^-12` scaling).
 
-## 8. AI Assistance Audit Log (Mandatory)
+## 8. AI Assistance Audit Log
 - **Tools Utilized:** Gemini (system architecture, mathematical formulation, invariant test generation, and technical review).
 - **Flawed AI Logic Diagnosed & Fixed:** During initial implementation, the AI-drafted `ACT/ACT ICMA` discounting method passed a multi-year span (`settlement_date` to `cf.accrual_end`) with a single period's reference bounds into `year_fraction()`, causing multi-year day counts to divide by one 181-day period and misprice par bonds (`1001.80` instead of `1000.00`). Additionally, `price()` lacked a maturity-date boundary guard (`settlement_date == maturity_date`). I diagnosed both defects via automated invariant tests (`test_invariant_par_bond_pricing_on_coupon_date` and `test_edge_case_zero_coupon_and_maturity_boundary`) and implemented exact period counting (`stub_periods + idx`) plus explicit maturity boundary handling.
